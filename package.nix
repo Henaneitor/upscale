@@ -45,7 +45,13 @@ let
         buildInputs = lib.filter (input: lib.getName input != "libnvshmem") old.buildInputs ++ [
           nvshmem
         ];
+        # The binaries call themselves 2.15.0+cu132 (their CUDA version) and nixpkgs just 2.15.0,
+        # so its check for matching versions fails. Remove it here and below once nixpkgs fixes it.
+        dontCheckPythonMetadata = true;
       });
+      torchvision-bin = prev.torchvision-bin.overridePythonAttrs {
+        dontCheckPythonMetadata = true;
+      };
 
       kandinsky-image-sr = final.buildPythonPackage {
         pname = "kandinsky-image-sr";
